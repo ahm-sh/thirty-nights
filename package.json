@@ -1,0 +1,2 @@
+{ "name": "thirty-nights", "private": true, "type": "module", "version": "0.1.0",
+  "scripts": { "dev": "node dev.mjs", "test": "node --test" }, "engines": { "node": ">=20" } }

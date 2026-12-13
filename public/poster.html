@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poster: Thirty Nights</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&family=Rakkas&display=swap">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; } body { margin: 0; background: #9fc2b1; font: 500 18px/1.35 "Anek Latin", sans-serif; color: #0a2e28; }
+nav { padding: 1rem; display: flex; gap: 1rem; justify-content: center; } nav button { font: inherit; padding: .6rem 1.1rem; background: #073b33; color: #fff; border: 0; border-radius: 4px; cursor: pointer; } nav a { color: inherit; padding: .6rem; }
+.sheet { width: 210mm; height: 296mm; margin: 0 auto 2rem; background: #fff; border: 7mm solid #073b33; padding: 13mm 14mm; display: flex; flex-direction: column; }
+h1 { font: 400 68px/1 Rakkas, serif; margin: 0 0 7mm; } .when { font: 400 38px/1.08 Rakkas, serif; color: #a81230; margin: 0; } .sheet p { margin: 2mm 0; font-size: 23px; }
+.qr { display: flex; gap: 10mm; align-items: center; margin-top: auto; } .qr svg { width: 74mm; height: 74mm; flex: none; } .qr p:first-child { font: 400 36px/1.08 Rakkas, serif; }
+.foot { border-top: 2px solid #073b33; padding-top: 4mm; margin-top: 7mm !important; font-size: 18px !important; }
+@media print { nav { display: none; } body { background: #fff; } .sheet { margin: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style></head><body>
+<nav><button onclick="print()">Print the poster</button><a id="back" href="/">Back to the calendar</a></nav>
+<div class="sheet"><h1>Keep your blood for our night.</h1><p class="when" id="when"></p><p id="where"></p><p id="why"></p><div class="qr"><div id="code"></div><div><p>Scan to join</p><p id="need"></p></div></div><p class="foot">Please don't give blood elsewhere in the three months before, or you may not be ready. Eat and drink well at iftar first. The blood bank decides who can give.</p></div>
+<script src="/vendor/qrcode.js"></script>
+<script type="module">
+import { night, toDate } from './logic.js';
+const q = new URLSearchParams(location.search), t = night(q.get('night')), ex = q.has('example'), $ = i => document.getElementById(i);
+if (!t) location.replace('/');
+const link = `${location.origin}/${ex ? '?example' : ''}#${t.id}`; $('back').href = link;
+let c = null; try { c = ex ? { masjid: 'Example Masjid', area: 'Sample area', goal: 30 } : (await (await fetch('/api/nights')).json())[t.id]; } catch {}
+$('when').textContent = `${t.label}, ${toDate(t.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
+$('where').textContent = c ? `${c.masjid}, ${c.area}` : 'No masjid has taken this night yet';
+const p = Math.round(t.drop * 100); $('why').textContent = p >= 5 ? `Going by Malaysia's past Ramadans, expect about ${p}% fewer blood donations than normal on this day. Children with thalassemia still need blood.` : 'Children with thalassemia need blood all year, in Ramadan too.';
+$('need').textContent = c ? `We need ${c.goal} donors.` : '';
+const code = qrcode(0, 'M'); code.addData(link); code.make(); $('code').innerHTML = code.createSvgTag({ scalable: true, margin: 0 });
+</script></body></html>
