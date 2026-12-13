@@ -2,6 +2,8 @@
 
 A blood calendar for Ramadan. It shows which nights will run short, so a masjid can cover each one.
 
+**Try it: https://thirty-nights.vercel.app** or see [a full example city](https://thirty-nights.vercel.app/?example).
+
 Built for the BuildGood Ramadan Global Buildathon 2026, Social Good track.
 
 ## Why
