@@ -11,6 +11,10 @@ a { color: inherit; text-underline-offset: .18em; }
 h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); max-width: 13ch; }
 .lede { font-size: clamp(1.15rem, 2vw, 1.4rem); max-width: 34em; margin: 1rem 0 .4rem; }
 .place { margin: 0; color: var(--wire); }
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 2rem 0 .5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2.5rem; max-width: 62rem; }
+.steps li { counter-increment: s; position: relative; padding-left: 2.7rem; line-height: 1.35; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -.15rem; font: 400 2.5rem/1 Rakkas, serif; color: var(--lamp); }
+.steps b { display: block; font-weight: 700; }
 .string-scroll { overflow-x: auto; scrollbar-color: var(--wire) transparent; }
 .string { position: relative; height: 340px; min-width: 1060px; }
 .string svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -36,6 +40,7 @@ input, select { font: inherit; color: inherit; background: #fff; border: 2px sol
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 button.go, a.go { font: 700 1.125rem/1.2 "Anek Latin", sans-serif; background: var(--night); color: #fff; border: 2px solid var(--night); border-radius: 4px; padding: .75rem 1.1rem; min-height: 48px; cursor: pointer; text-decoration: none; justify-self: start; display: inline-block; }
 button.go:hover, a.go:hover { background: var(--deep); }
+.back { margin-top: .7rem; }
 button.go:disabled { opacity: .6; cursor: wait; }
 .quiet { background: none !important; color: var(--night) !important; }
 .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
@@ -53,5 +58,5 @@ button.go:disabled { opacity: .6; cursor: wait; }
 .day ul { padding-left: 1.1em; } .day li { margin: .35rem 0; }
 table { border-collapse: collapse; width: 100%; } th { text-align: left; font-weight: 400; } td { text-align: right; font-weight: 700; white-space: nowrap; } th, td { padding: .55rem 0; border-bottom: 1px solid #8fb5a2; }
 .small { font-size: 1rem; }
-@media (max-width: 760px) { .panel, .day { grid-template-columns: 1fr; } .string { height: 320px; } }
+@media (max-width: 760px) { .steps { gap: .9rem; } .steps, .panel, .day { grid-template-columns: 1fr; } .string { height: 320px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

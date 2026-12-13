@@ -13,10 +13,15 @@ test('claim, join, fill and leave through the API', async () => {
   const call = (action, body, method = 'POST') => new Promise(r => { const res = { setHeader() {}, end(s) { r({ code: this.statusCode, body: JSON.parse(s) }); } }; api({ method, query: { action }, body }, res); });
   try {
     assert.equal((await call('join', { night: 'F1', name: 'Ali' })).code, 404);
-    assert.equal((await call('claim', { night: 'F1', masjid: 'Test Masjid', area: 'G-9', goal: 5 })).code, 200);
+    const won = await call('claim', { night: 'F1', masjid: 'Test Masjid', area: 'G-9', goal: 5 }); assert.equal(won.code, 200);
+    assert.ok(won.body.key); assert.ok(!JSON.stringify(won.body.nights).includes(won.body.key), 'the key never shows publicly');
+    assert.equal((await call('release', { night: 'F1', key: 'wrong' })).code, 409);
+    assert.equal((await call('release', { night: 'F1', key: won.body.key })).code, 200);
+    const again = await call('claim', { night: 'F1', masjid: 'Test Masjid', area: 'G-9', goal: 5 }); assert.equal(again.code, 200);
     assert.equal((await call('claim', { night: 'F1', masjid: 'Other', area: 'G-9', goal: 5 })).code, 409);
     const first = await call('join', { night: 'F1', name: 'Ali', group: 'O-' }); assert.equal(first.code, 200);
     assert.deepEqual(first.body.nights.F1.donors, [{ name: 'Ali', group: 'O-' }]);
+    assert.equal((await call('release', { night: 'F1', key: again.body.key })).code, 409);
     for (let i = 0; i < 4; i++) await call('join', { night: 'F1', name: 'P' + i });
     assert.equal((await call('join', { night: 'F1', name: 'Late' })).code, 409);
     assert.equal((await call('leave', { night: 'F1', id: 'wrong' })).code, 404);

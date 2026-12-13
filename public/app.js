@@ -25,12 +25,13 @@ async function api(action, body) {
   if (!r.ok) throw new Error(data.error); return data;
 }
 function exampleApi(action, b) {
-  if (action === 'claim') { const c = checkClaim(b); if (c.error) throw new Error(c.error); claims[b.night] = { ...c.value, donors: [] }; }
+  if (action === 'claim') { const c = checkClaim(b); if (c.error) throw new Error(c.error); claims[b.night] = { ...c.value, donors: [] }; return { key: '', nights: claims }; }
   if (action === 'join') { const c = checkJoin(b, toISO(new Date())); if (c.error) throw new Error(c.error); claims[b.night].donors.push(c.value); return { id: 'example', nights: claims }; }
   if (action === 'leave') claims[b.night].donors.pop();
   return claims;
 }
-const remember = () => { if (!example) localStorage.setItem('tn-mine', JSON.stringify(mine)); };
+const keys = (() => { try { return JSON.parse(localStorage.getItem('tn-keys')) || {}; } catch { return {}; } })();
+const remember = () => { if (!example) { localStorage.setItem('tn-mine', JSON.stringify(mine)); localStorage.setItem('tn-keys', JSON.stringify(keys)); } };
 
 function drawString() {
   const box = $('#string'), W = box.clientWidth, pad = 40, step = (W - 2 * pad) / 36;
@@ -63,7 +64,7 @@ async function submit(form, work) {
 function claimForm(t) {
   const masjid = el('input', { required: true, maxLength: 60, autocomplete: 'off' }), area = el('input', { required: true, maxLength: 40, autocomplete: 'off' }), goal = el('input', { type: 'number', min: 5, max: 100, value: 30, required: true });
   const f = el('form', {}, el('h3', { textContent: 'Take this night for your masjid' }), field('Masjid', masjid), el('div', { className: 'row' }, field('Area', area), field('Donors you want', goal)), errorLine(), el('button', { className: 'go', textContent: 'Take this night' }));
-  f.onsubmit = e => { e.preventDefault(); submit(f, async () => { claims = await api('claim', { night: t.id, masjid: masjid.value, area: area.value, goal: goal.value }); }); };
+  f.onsubmit = e => { e.preventDefault(); submit(f, async () => { const r = await api('claim', { night: t.id, masjid: masjid.value, area: area.value, goal: goal.value }); claims = r.nights; if (r.key) keys[t.id] = r.key; remember(); }); };
   return f;
 }
 function joinForm(t) {
@@ -78,6 +79,11 @@ function joinForm(t) {
   };
   const f = el('form', {}, el('h3', { textContent: 'Give blood this night' }), el('div', { className: 'row' }, field('First name', name), field('Blood group', group)), field('When did you last give blood?', last, 'Leave empty if you never have. We check this date but never save it.'), note, errorLine(), el('button', { className: 'go', textContent: 'Join this night' }), el('p', { className: 'small', textContent: 'Your first name and blood group will show on this page.' }));
   f.onsubmit = e => { e.preventDefault(); submit(f, async () => { const r = await api('join', { night: t.id, name: name.value, group: group.value, last: last.value }); claims = r.nights; mine[t.id] = r.id; remember(); }); };
+  return f;
+}
+function giveBack(t) {
+  const f = el('form', { className: 'back' }, errorLine(), el('button', { className: 'go quiet', type: 'submit', textContent: 'Give this night back' }));
+  f.onsubmit = e => { e.preventDefault(); submit(f, async () => { claims = await api('release', { night: t.id, key: keys[t.id] }); delete keys[t.id]; remember(); }); };
   return f;
 }
 function joined(t, c) {
@@ -97,7 +103,9 @@ function render() {
     const q = example ? '&example' : '';
     info.append(el('h3', { textContent: `${c.masjid}, ${c.area}` }), el('div', { className: 'meter' }, bar), el('p', { textContent: `${c.donors.length} of ${c.goal} donors` }),
       el('ul', { className: 'names' }, ...c.donors.map(d => el('li', { textContent: d.group ? `${d.name}, ${d.group}` : d.name }))),
-      el('div', { className: 'actions' }, el('a', { className: 'go quiet', href: `/poster?night=${t.id}${q}`, textContent: 'Print the poster' })));
+      el('div', { className: 'actions' }, el('a', { className: 'go quiet', href: `/poster?night=${t.id}${q}`, textContent: 'Print the poster' }),
+        !example && el('a', { className: 'go quiet', target: '_blank', rel: 'noopener', textContent: 'Share on WhatsApp', href: 'https://wa.me/?text=' + encodeURIComponent(`${c.masjid} is hosting a blood drive on ${day(t.date)}, after iftar. We need ${c.goal} donors. Join here: ${location.origin}/#${t.id}`) })));
+    if (keys[t.id] && !c.donors.length) info.append(giveBack(t));
   }
   const next = () => { const h = hardestOpen(claims); return el('div', {}, el('h3', { textContent: 'This night is covered' }), el('p', { textContent: 'Every place is filled. Another night still needs people.' }), el('button', { className: 'go', type: 'button', textContent: 'Show the hardest open night', onclick: () => select(h.id) })); };
   $('#panel').replaceChildren(info, mine[t.id] && c ? joined(t, c) : !c ? claimForm(t) : full ? next() : joinForm(t));
@@ -111,3 +119,5 @@ selected = night(wanted) ? wanted : hardestOpen(claims).id; render();
 addEventListener('resize', drawString);
 addEventListener('hashchange', () => night(location.hash.slice(1)) && select(location.hash.slice(1)));
 const b = $('#string [aria-pressed=true]'), s = $('.string-scroll'); s.scrollLeft = b.offsetLeft - s.clientWidth / 2;
+// People who scan the poster came to join one night, so take them to it.
+if (night(wanted)) { await document.fonts.ready; $('#panel').scrollIntoView(); }

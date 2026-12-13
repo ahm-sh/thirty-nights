@@ -57,7 +57,7 @@ export function checkClaim(b) {
   const masjid = clean(b.masjid, 60), area = clean(b.area, 40), goal = Math.round(Number(b.goal));
   if (!night(b.night)) return { error: 'Pick a night from the calendar.' };
   if (masjid.length < 3) return { error: 'Enter the name of your masjid.' };
-  if (area.length < 2) return { error: 'Enter the area, for example G-9.' };
+  if (area.length < 2) return { error: 'Enter the area, for example F8.' };
   if (!(goal >= 5 && goal <= 100)) return { error: 'Choose between 5 and 100 donors.' };
   return { value: { masjid, area, goal } };
 }
