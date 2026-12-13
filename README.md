@@ -1,53 +1,112 @@
-# Thirty Nights
+<h1 align="center">Thirty Nights</h1>
 
-A blood calendar for Ramadan. It shows which nights will run short, so a masjid can cover each one.
+<p align="center"><b>Every Ramadan, fewer people give blood.<br>Thirty Nights finds the nights that will run short and gets a masjid to cover each one.</b></p>
 
-**Try it: https://thirty-nights.vercel.app** or see [a full example city](https://thirty-nights.vercel.app/?example).
+<p align="center">
+<a href="https://thirty-nights.vercel.app"><b>Open the live calendar</b></a> &nbsp;|&nbsp;
+<a href="https://thirty-nights.vercel.app/?example"><b>See a full example city</b></a>
+</p>
 
-Built for the BuildGood Ramadan Global Buildathon 2026, Social Good track.
+![A string of lights, one for each night of Ramadan. Nights with fewer donations hang lower.](docs/city.png)
 
-## Why
+<p align="center"><i>Each light is one night. The lower it hangs, the fewer people give. It glows when a masjid fills it.<br>This picture uses made up masjids and donors. The shape comes from real data.</i></p>
 
-Fewer people give blood in Ramadan. We looked at 19 Ramadans of daily donation counts from Malaysia and donations fell in every one of them. The typical drop was 31%, and 42% over the first ten fasts.
+## The problem
 
-People with severe thalassemia need blood every two to four weeks, all year. Their blood should ideally be less than two weeks old, so a rush of donors before Ramadan can't carry them through the month.
+We went through 20 years of daily blood donation counts from Malaysia and compared 19 Ramadans with the normal weeks around them. We left out 2020 and 2021 because of COVID.
 
-Once you give, you wait about three months. That means one person has one bag to give for the whole of Ramadan. The night they give it matters.
+| When | Change in donations | Years it fell |
+|---|:-:|:-:|
+| Two weeks before Ramadan | **up 27%** | 0 of 19 |
+| First ten fasts | **down 42%** | 19 of 19 |
+| All of Ramadan | **down 31%** | 19 of 19 |
+| Eid week | **down 53%** | 19 of 19 |
+
+Children with severe thalassemia can't wait for Eid to pass. They need blood [every two to four weeks](https://pmc.ncbi.nlm.nih.gov/articles/PMC9345633/), for life. In Pakistan, parents [run after relatives and friends](https://www.thenews.com.pk/print/947261-varsity-students-urged-to-donate-blood-during-ramazan) to find each bag.
+
+**So why not collect extra before Ramadan?** Because their blood should ideally be [less than two weeks old](https://thalassaemia.org.cy/wp-content/uploads/2022/08/TDT-GUIDE-2022-FOR-web.pdf). And once you give, you wait about three months before you can give again.
+
+> One person has one bag to give for the whole of Ramadan. The night they give it matters.
 
 ## How it works
 
-1. A masjid picks a night. The lights that hang lowest are the nights we expect to be weakest.
-2. It prints a poster with a QR code, or shares the link on WhatsApp.
-3. People join that night. If you gave blood too recently, it shows you later nights that suit you.
-4. The light fills up as donors join.
+**1. A masjid takes a night.** The lowest lights need help the most.
+
+**2. It puts up a poster.** Print it for the wall or share the link on WhatsApp.
+
+**3. People scan it and join.** No account and no app. If you gave blood too recently, it shows you a later night that suits you.
+
+**4. The light fills up.** When enough people join, that night is covered.
+
+| The night | The poster |
+|:-:|:-:|
+| <img src="docs/night.png" width="620" alt="A night page showing the expected drop, the masjid, its donors and a form to join"> | <img src="docs/poster.png" width="230" alt="A printable poster with a QR code to join one night"> |
+
+## What makes it different
+
+Blood apps usually answer one question: **who can give blood right now?** They start when a family is already desperate.
+
+Thirty Nights asks a different one: **which night should you give?** It starts weeks before anyone is desperate, and it works through the masjid, where people already gather every night of Ramadan.
 
 ## Does the prediction work?
 
-We hid each past Ramadan and predicted it using only the five before it. That gave us 14 tests between 2011 and 2026. We left out 2020 and 2021 because of COVID.
+We didn't want to guess, so we tested it. We hid each past Ramadan and predicted it using only the five before it. We did that 14 times.
 
-| | Thirty Nights | Compared with |
-|---|---|---|
-| Weakest 12 days caught | 7.9 | 4.0 by luck |
-| Average miss per day | 18 points | 37 if you assume no drop |
-| Average miss per day | 18 points | 23 if you assume the same drop every day |
+| | Thirty Nights | Without it |
+|---|:-:|:-:|
+| Weakest 12 days it caught | **7.9** | 4.0 by luck |
+| Average miss per day | **18 points** | 37 if you assume no drop |
 
-It usually guesses the overall drop too big, by about 8 points.
+It isn't perfect. It usually guesses the overall drop about 8 points too big. You can run the same test yourself:
 
-You can run the test yourself with `python research/backtest.py`.
+```
+python research/backtest.py
+```
+
+## What it could do
+
+If 36 masjids each took one night and brought 30 donors, that would be **1,080 bags of blood** in one city, spread across the weeks that need them most. That is our own estimate. Nobody has given blood through Thirty Nights yet.
+
+## How it's built
+
+```mermaid
+flowchart LR
+  A[Malaysia daily<br>donation counts] --> B[Python backtest]
+  B --> C[Expected drop<br>for each night]
+  C --> D[Shared rules]
+  D --> E[Web page]
+  D --> F[API on Vercel]
+  E <--> F
+  F <--> G[(Upstash Redis)]
+  E --> H[Poster with<br>QR code]
+```
+
+* **Plain HTML, CSS and JavaScript.** No framework and nothing to install. The whole page is a few small files.
+* **One set of rules.** The page and the server share the same code, so the 90 day wait is checked in both places.
+* **Two masjids can't take the same night.** We tested three trying at the same moment on the live site. One got it.
+* **Simple on purpose.** The prediction takes the middle value of the last five Ramadans. With so few to learn from, simple is easier to trust.
+
+## What we keep about you
+
+A first name and, if you add it, your blood group. Both show on the page. We check the date you last gave blood and never save it. You can take your name off from the same device.
 
 ## What it can't do yet
 
 * The pattern comes from Malaysia. We couldn't find daily counts for Pakistan, and it may be different there.
 * A name on the list is a promise. It isn't a bag of blood.
-* No blood bank has joined yet, and nobody has given blood through this.
+* No blood bank has joined yet. A masjid has to arrange its drive with one.
+* We don't check that a masjid is real yet.
 * The 90 day wait is a simple rule. The blood bank decides who can give.
 * Dates for Ramadan 2027 are expected dates. The moon decides.
 
-## Privacy
+## What's next
 
-We keep a first name and, if you add it, a blood group. Both show on the page. We check the date you last gave blood but never save it. You can take your name off from the same device.
+1. One blood bank, one masjid and one real night in Islamabad this Ramadan.
+2. Urdu.
+3. A check that every masjid is real.
+4. Real donation counts from Pakistan, so the lights match home.
 
-## Run it
+## Run it yourself
 
 You need Node 20 or newer. There are no packages to install.
 
@@ -56,13 +115,14 @@ npm run dev
 npm test
 ```
 
-Open http://localhost:4321. Add `?example` to the address to see a full city with made up data.
+Then open http://localhost:4321. Add `?example` to the address to see a full city.
+To save sign ups online, set `KV_REST_API_URL` and `KV_REST_API_TOKEN` from Upstash Redis.
 
-Online, it saves to Upstash Redis and needs `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+## Thanks to
 
-## Credits
+* [Malaysia's Ministry of Health](https://github.com/MoH-Malaysia/data-darah-public) for opening its daily donation data
+* The Thalassaemia International Federation for its [guidelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC9345633/)
+* Kazuhiko Arase for the QR code library (MIT)
+* Rakkas and Anek Latin, the two fonts
 
-* Daily donation data: [Malaysia Ministry of Health](https://github.com/MoH-Malaysia/data-darah-public)
-* Thalassemia facts: [TIF guidelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC9345633/) and [short guide](https://thalassaemia.org.cy/wp-content/uploads/2022/08/TDT-GUIDE-2022-FOR-web.pdf)
-* QR codes: Kazuhiko Arase, MIT licence
-* Fonts: Rakkas and Anek Latin
+<p align="center">Built by <a href="https://github.com/ahm-sh">Abdul Hannan</a> in Islamabad for the BuildGood Ramadan Global Buildathon 2026, Social Good track.</p>
