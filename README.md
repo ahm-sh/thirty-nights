@@ -3,6 +3,7 @@
 <p align="center"><b>Every Ramadan, fewer people give blood.<br>Thirty Nights finds the nights that will run short and gets a masjid to cover each one.</b></p>
 
 <p align="center">
+<a href="https://www.youtube.com/watch?v=Ekz0AA1OtLY"><b>Watch the video</b></a> &nbsp;|&nbsp;
 <a href="https://thirty-nights.vercel.app"><b>Open the live calendar</b></a> &nbsp;|&nbsp;
 <a href="https://thirty-nights.vercel.app/?example"><b>See a full example city</b></a>
 </p>
@@ -10,6 +11,10 @@
 <a href="https://thirty-nights.vercel.app"><img src="docs/hero.gif" width="100%" alt="A string of lights, one for each night of Ramadan, drops as donations fall by 42% in the first ten fasts, then lights up again as Thirty Nights."></a>
 
 <p align="center"><i>Each light is one night. The lower it hangs, the fewer people give. The shape comes from real data.</i></p>
+
+<p align="center"><a href="https://www.youtube.com/watch?v=Ekz0AA1OtLY"><img src="docs/video.jpg" width="640" alt="Watch the video. She needs blood every 25 days."></a></p>
+
+<p align="center"><b>The whole story in two and a half minutes.</b></p>
 
 ## The problem
 
