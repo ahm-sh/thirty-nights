@@ -1,2 +1,14 @@
-{ "name": "thirty-nights", "private": true, "type": "module", "version": "0.1.0",
-  "scripts": { "dev": "node dev.mjs", "test": "node --test" }, "engines": { "node": ">=20" } }
+{
+  "name": "thirty-nights",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "A blood calendar for Ramadan. It shows which nights will run short, so a masjid can cover each one."
+}

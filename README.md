@@ -7,9 +7,9 @@
 <a href="https://thirty-nights.vercel.app/?example"><b>See a full example city</b></a>
 </p>
 
-![A string of lights, one for each night of Ramadan. Nights with fewer donations hang lower.](docs/city.png)
+<a href="https://thirty-nights.vercel.app"><img src="docs/hero.gif" width="100%" alt="A string of lights, one for each night of Ramadan, drops as donations fall by 42% in the first ten fasts, then lights up again as Thirty Nights."></a>
 
-<p align="center"><i>Each light is one night. The lower it hangs, the fewer people give. It glows when a masjid fills it.<br>This picture uses made up masjids and donors. The shape comes from real data.</i></p>
+<p align="center"><i>Each light is one night. The lower it hangs, the fewer people give. The shape comes from real data.</i></p>
 
 ## The problem
 
@@ -38,6 +38,10 @@ Children with severe thalassemia can't wait for Eid to pass. They need blood [ev
 
 **4. The light fills up.** When enough people join, that night is covered.
 
+![A full example city, where glowing lights are nights a masjid has covered](docs/city.png)
+
+<p align="center"><i>A full example city with made up masjids and donors. Glowing nights are covered. Red nights still need a masjid.</i></p>
+
 | The night | The poster |
 |:-:|:-:|
 | <img src="docs/night.png" width="620" alt="A night page showing the expected drop, the masjid, its donors and a form to join"> | <img src="docs/poster.png" width="230" alt="A printable poster with a QR code to join one night"> |
@@ -57,9 +61,12 @@ We didn't want to guess, so we tested it. We hid each past Ramadan and predicted
 | Weakest 12 days it caught | **7.9** | 4.0 by luck |
 | Average miss per day | **18 points** | 37 if you assume no drop |
 
-It isn't perfect. It usually guesses the overall drop about 8 points too big. You can run the same test yourself:
+It isn't perfect. It usually guesses the overall drop about 8 points too big.
+
+Don't take our word for it. Both scripts fetch the data and print every number on this page. You only need Python.
 
 ```
+python research/ramadan_blood_dip.py
 python research/backtest.py
 ```
 
